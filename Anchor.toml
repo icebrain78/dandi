@@ -17,3 +17,8 @@ wallet = "~/.config/solana/id.json"
 
 [scripts]
 test = "npx tsx --test tests/*.test.ts"
+
+# 8899 is taken on the dev server by another service
+[surfpool]
+rpc_port = 18899
+ws_port = 18900
