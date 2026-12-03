@@ -37,16 +37,26 @@ const provider = anchor.AnchorProvider.env();
 anchor.setProvider(provider);
 const program = new anchor.Program(idl, provider);
 const conn = provider.connection;
-const BN = anchor.BN;
+const BN = (anchor as any).BN ?? (anchor as any).default.BN;
 const USDC = 1_000_000; // 6 decimals
 
 const sha256 = (s: string) => Array.from(createHash("sha256").update(s).digest());
 
+// Localnet: airdrop. Devnet (public faucet closed): fund from the provider wallet.
+const isLocal = /127\.0\.0\.1|localhost/.test(conn.rpcEndpoint);
 async function fund(...kps: Keypair[]) {
-  for (const kp of kps) {
-    const sig = await conn.requestAirdrop(kp.publicKey, 2 * LAMPORTS_PER_SOL);
-    await conn.confirmTransaction(sig, "confirmed");
+  if (isLocal) {
+    for (const kp of kps) {
+      const sig = await conn.requestAirdrop(kp.publicKey, 2 * LAMPORTS_PER_SOL);
+      await conn.confirmTransaction(sig, "confirmed");
+    }
+    return;
   }
+  const tx = new Transaction();
+  for (const kp of kps) {
+    tx.add(SystemProgram.transfer({ fromPubkey: provider.wallet.publicKey, toPubkey: kp.publicKey, lamports: 0.05 * LAMPORTS_PER_SOL }));
+  }
+  await provider.sendAndConfirm(tx);
 }
 
 async function expectError(p: Promise<unknown>, code: string) {
