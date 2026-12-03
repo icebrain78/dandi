@@ -7,6 +7,9 @@
 
 Built for **Busan Blockchain Hackathon 2026 — Busan RWA track**.
 
+## Live demo
+**https://dandi-jade-two.vercel.app** — no wallet needed: the page creates six role wallets, funds them with devnet SOL + demo USDC, and walks through the whole lifecycle with one-click attack attempts.
+
 ## Deployed (Solana devnet)
 - Program: [`GGpMRb4JyoQCPNZ8Qnt3xj2ckNPnu4LdeMnRu6xzBN9L`](https://explorer.solana.com/address/GGpMRb4JyoQCPNZ8Qnt3xj2ckNPnu4LdeMnRu6xzBN9L?cluster=devnet)
 
