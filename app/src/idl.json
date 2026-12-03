@@ -1,0 +1,878 @@
+{
+  "address": "GGpMRb4JyoQCPNZ8Qnt3xj2ckNPnu4LdeMnRu6xzBN9L",
+  "metadata": {
+    "name": "dandi",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Milestone-verified receivables notes (Proof of Weld)"
+  },
+  "instructions": [
+    {
+      "name": "attest_milestone",
+      "docs": [
+        "Designated verifier attests a milestone with the SHA-256 of the evidence document."
+      ],
+      "discriminator": [
+        229,
+        167,
+        0,
+        150,
+        64,
+        211,
+        237,
+        151
+      ],
+      "accounts": [
+        {
+          "name": "verifier",
+          "signer": true
+        },
+        {
+          "name": "po",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "po.supplier",
+                "account": "PurchaseOrder"
+              },
+              {
+                "kind": "account",
+                "path": "po.po_id",
+                "account": "PurchaseOrder"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "index",
+          "type": "u8"
+        },
+        {
+          "name": "doc_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_po",
+      "docs": [
+        "Supplier registers a purchase order. The note mint must already exist as a",
+        "Token-2022 mint with DefaultAccountState=Frozen, mint authority = this PO PDA,",
+        "and freeze authority = issuer (checked here)."
+      ],
+      "discriminator": [
+        70,
+        241,
+        65,
+        62,
+        199,
+        136,
+        179,
+        245
+      ],
+      "accounts": [
+        {
+          "name": "supplier",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "issuer"
+        },
+        {
+          "name": "po",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "supplier"
+              },
+              {
+                "kind": "arg",
+                "path": "args.po_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "note_mint"
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "supplier_usdc"
+        },
+        {
+          "name": "vault",
+          "docs": [
+            "USDC vault owned by the PO PDA (created by the client beforehand)."
+          ]
+        },
+        {
+          "name": "note_token_program",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        },
+        {
+          "name": "usdc_token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "CreatePoArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "redeem",
+      "docs": [
+        "Note holder burns notes and receives the same amount of USDC from the vault."
+      ],
+      "discriminator": [
+        184,
+        12,
+        86,
+        149,
+        70,
+        196,
+        97,
+        225
+      ],
+      "accounts": [
+        {
+          "name": "holder",
+          "signer": true
+        },
+        {
+          "name": "po",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "po.supplier",
+                "account": "PurchaseOrder"
+              },
+              {
+                "kind": "account",
+                "path": "po.po_id",
+                "account": "PurchaseOrder"
+              }
+            ]
+          }
+        },
+        {
+          "name": "note_mint",
+          "writable": true,
+          "relations": [
+            "po"
+          ]
+        },
+        {
+          "name": "usdc_mint",
+          "relations": [
+            "po"
+          ]
+        },
+        {
+          "name": "holder_note",
+          "writable": true
+        },
+        {
+          "name": "holder_usdc",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "po"
+          ]
+        },
+        {
+          "name": "note_token_program",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        },
+        {
+          "name": "usdc_token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "repay",
+      "docs": [
+        "Buyer (or anyone acting for them) pays USDC into the PO vault."
+      ],
+      "discriminator": [
+        234,
+        103,
+        67,
+        82,
+        208,
+        234,
+        219,
+        166
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "signer": true
+        },
+        {
+          "name": "po",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "po.supplier",
+                "account": "PurchaseOrder"
+              },
+              {
+                "kind": "account",
+                "path": "po.po_id",
+                "account": "PurchaseOrder"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint",
+          "relations": [
+            "po"
+          ]
+        },
+        {
+          "name": "payer_usdc",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "po"
+          ]
+        },
+        {
+          "name": "usdc_token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "subscribe",
+      "docs": [
+        "Investor buys `amount` notes (face units). Pays amount * (1 - discount) USDC to",
+        "the supplier. Fails if the investor's note account is not thawed (no KYC) or if",
+        "issuance would exceed the attested share of face value."
+      ],
+      "discriminator": [
+        254,
+        28,
+        191,
+        138,
+        156,
+        179,
+        183,
+        53
+      ],
+      "accounts": [
+        {
+          "name": "investor",
+          "signer": true
+        },
+        {
+          "name": "po",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "po.supplier",
+                "account": "PurchaseOrder"
+              },
+              {
+                "kind": "account",
+                "path": "po.po_id",
+                "account": "PurchaseOrder"
+              }
+            ]
+          }
+        },
+        {
+          "name": "note_mint",
+          "writable": true,
+          "relations": [
+            "po"
+          ]
+        },
+        {
+          "name": "usdc_mint",
+          "relations": [
+            "po"
+          ]
+        },
+        {
+          "name": "investor_note",
+          "writable": true
+        },
+        {
+          "name": "investor_usdc",
+          "writable": true
+        },
+        {
+          "name": "supplier_usdc",
+          "writable": true,
+          "relations": [
+            "po"
+          ]
+        },
+        {
+          "name": "note_token_program",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        },
+        {
+          "name": "usdc_token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "PurchaseOrder",
+      "discriminator": [
+        54,
+        162,
+        145,
+        43,
+        249,
+        114,
+        171,
+        23
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "MilestoneAttested",
+      "discriminator": [
+        69,
+        239,
+        93,
+        123,
+        76,
+        100,
+        157,
+        101
+      ]
+    },
+    {
+      "name": "PoCreated",
+      "discriminator": [
+        120,
+        196,
+        83,
+        130,
+        196,
+        134,
+        127,
+        248
+      ]
+    },
+    {
+      "name": "Redeemed",
+      "discriminator": [
+        14,
+        29,
+        183,
+        71,
+        31,
+        165,
+        107,
+        38
+      ]
+    },
+    {
+      "name": "Repaid",
+      "discriminator": [
+        38,
+        248,
+        231,
+        7,
+        150,
+        164,
+        172,
+        23
+      ]
+    },
+    {
+      "name": "Subscribed",
+      "discriminator": [
+        135,
+        59,
+        105,
+        76,
+        190,
+        236,
+        138,
+        228
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "BadMilestones",
+      "msg": "Milestones must be 1-4 entries, each > 0 bps, summing to 10000 bps"
+    },
+    {
+      "code": 6001,
+      "name": "LabelTooLong",
+      "msg": "Milestone label too long"
+    },
+    {
+      "code": 6002,
+      "name": "ZeroAmount",
+      "msg": "Amount must be greater than zero"
+    },
+    {
+      "code": 6003,
+      "name": "BadDiscount",
+      "msg": "Discount must be below 10000 bps"
+    },
+    {
+      "code": 6004,
+      "name": "BadNoteMint",
+      "msg": "Note mint must have the PO as mint authority, the issuer as freeze authority, zero supply and USDC decimals"
+    },
+    {
+      "code": 6005,
+      "name": "NoteMintNotFrozenByDefault",
+      "msg": "Note mint must use DefaultAccountState = Frozen (KYC gate)"
+    },
+    {
+      "code": 6006,
+      "name": "BadMilestoneIndex",
+      "msg": "Milestone index out of range"
+    },
+    {
+      "code": 6007,
+      "name": "EmptyDocHash",
+      "msg": "Document hash must not be empty"
+    },
+    {
+      "code": 6008,
+      "name": "NotVerifier",
+      "msg": "Signer is not the designated verifier for this milestone"
+    },
+    {
+      "code": 6009,
+      "name": "AlreadyAttested",
+      "msg": "Milestone already attested"
+    },
+    {
+      "code": 6010,
+      "name": "ExceedsAttestedCap",
+      "msg": "Issuance would exceed the attested share of face value (Proof of Weld)"
+    },
+    {
+      "code": 6011,
+      "name": "InvestorNotKyc",
+      "msg": "Investor note account is frozen: KYC approval by the issuer is required"
+    },
+    {
+      "code": 6012,
+      "name": "OverRepay",
+      "msg": "Repayment would exceed face value"
+    },
+    {
+      "code": 6013,
+      "name": "NotYetRepaid",
+      "msg": "Not enough repaid funds to redeem this amount"
+    },
+    {
+      "code": 6014,
+      "name": "Overflow",
+      "msg": "Arithmetic overflow"
+    }
+  ],
+  "types": [
+    {
+      "name": "CreatePoArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "po_id",
+            "type": "u64"
+          },
+          {
+            "name": "buyer",
+            "type": "pubkey"
+          },
+          {
+            "name": "face_value",
+            "type": "u64"
+          },
+          {
+            "name": "discount_bps",
+            "type": "u16"
+          },
+          {
+            "name": "maturity_ts",
+            "type": "i64"
+          },
+          {
+            "name": "milestones",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "MilestoneArgs"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Milestone",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "bps",
+            "type": "u16"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "attested",
+            "type": "bool"
+          },
+          {
+            "name": "doc_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "attested_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MilestoneArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "bps",
+            "type": "u16"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MilestoneAttested",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "po",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u8"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "doc_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "attested_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "po",
+            "type": "pubkey"
+          },
+          {
+            "name": "supplier",
+            "type": "pubkey"
+          },
+          {
+            "name": "buyer",
+            "type": "pubkey"
+          },
+          {
+            "name": "face_value",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PurchaseOrder",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "supplier",
+            "type": "pubkey"
+          },
+          {
+            "name": "buyer",
+            "type": "pubkey"
+          },
+          {
+            "name": "issuer",
+            "type": "pubkey"
+          },
+          {
+            "name": "po_id",
+            "type": "u64"
+          },
+          {
+            "name": "note_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "supplier_usdc",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "face_value",
+            "type": "u64"
+          },
+          {
+            "name": "discount_bps",
+            "type": "u16"
+          },
+          {
+            "name": "maturity_ts",
+            "type": "i64"
+          },
+          {
+            "name": "attested_bps",
+            "type": "u16"
+          },
+          {
+            "name": "minted",
+            "type": "u64"
+          },
+          {
+            "name": "repaid",
+            "type": "u64"
+          },
+          {
+            "name": "redeemed",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "milestones",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "Milestone"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Redeemed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "po",
+            "type": "pubkey"
+          },
+          {
+            "name": "holder",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Repaid",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "po",
+            "type": "pubkey"
+          },
+          {
+            "name": "payer",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "repaid_total",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Subscribed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "po",
+            "type": "pubkey"
+          },
+          {
+            "name": "investor",
+            "type": "pubkey"
+          },
+          {
+            "name": "notes",
+            "type": "u64"
+          },
+          {
+            "name": "paid",
+            "type": "u64"
+          },
+          {
+            "name": "minted_total",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}
