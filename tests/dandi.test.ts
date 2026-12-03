@@ -32,7 +32,7 @@ import {
   getAccount,
 } from "@solana/spl-token";
 
-const idl = JSON.parse(readFileSync(new URL("../target/idl/dandi.json", import.meta.url), "utf8"));
+const idl = JSON.parse(readFileSync(new URL("../idl/dandi.json", import.meta.url), "utf8"));
 const provider = anchor.AnchorProvider.env();
 anchor.setProvider(provider);
 const program = new anchor.Program(idl, provider);
