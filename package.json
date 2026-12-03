@@ -1,0 +1,21 @@
+{
+  "name": "dandi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dandi - milestone-verified receivables STO on Solana",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "1.2.2",
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "^1.98.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
